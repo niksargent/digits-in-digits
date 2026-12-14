@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Digits in Digits</title>
+<meta name="description" content="How many times does 22 appear in all the numbers below ten million? Watch the answer build itself.">
+<link rel="stylesheet" href="style.css?v=12">
+</head>
+<body>
+<main>
+  <header class="top">
+    <h1><span>DIGITS</span><em>in</em><span>DIGITS</span></h1>
+    <button id="sound" class="tiny" aria-pressed="false">♪ SOUND OFF</button>
+  </header>
+
+  <!-- 1. The question: one sentence, the highlighted words are the controls -->
+  <section class="ask" aria-label="Your question">
+    <div class="ask-main">
+      <div class="modes" role="tablist" aria-label="What to count">
+        <button role="tab" data-m="occ" class="on" aria-selected="true">Times it appears</button>
+        <button role="tab" data-m="has" aria-selected="false">Numbers with it</button>
+      </div>
+      <p id="question" class="question"></p>
+      <p id="modeEx" class="mode-ex"></p>
+      <div id="editor" class="editor" hidden></div>
+      <div id="err" class="err" role="alert"></div>
+    </div>
+    <div class="ask-go"><button id="go" class="go" aria-label="Go">GO</button></div>
+  </section>
+  <div class="try"><span>Or try</span><div id="presets" class="chips scroller"></div></div>
+
+  <!-- 2. The machine -->
+  <section class="device" aria-live="polite">
+    <div class="screen">
+      <div id="display" class="display"></div>
+      <div id="tally" class="tally">&nbsp;</div>
+    </div>
+    <div id="bubble" class="bubble">
+      <div id="caption" class="caption">Press <b>GO</b> to find out.</div>
+      <div class="bubble-foot"><button id="next" class="next" hidden>Next <span aria-hidden="true">▸</span></button></div>
+    </div>
+    <div class="skip-row"><button id="skip" class="linkish" hidden>Skip to the answer ▸▸</button></div>
+  </section>
+
+  <!-- 3. The answer -->
+  <section id="result" class="result" hidden>
+    <div class="res-top">
+      <div id="headline" class="headline"></div>
+      <canvas id="qr" width="232" height="232" aria-label="QR code that replays this experiment"></canvas>
+    </div>
+    <details class="fold"><summary>Why is that true?</summary><ol id="why" class="why"></ol></details>
+    <div class="link-row"><input id="link" readonly aria-label="Share link"><button id="copy" class="tiny">COPY LINK</button></div>
+  </section>
+
+  <!-- 4. Extra: the pixel map -->
+  <details class="fold map" id="mapFold">
+    <summary>See every number as a dot</summary>
+    <p id="mapNote" class="hint"></p>
+    <div class="map-frame"><canvas id="map" width="100" height="100"></canvas><div id="mapTip" class="map-tip" hidden></div></div>
+    <div id="mapInfo" class="map-info"></div>
+  </details>
+</main>
+<script src="engine.js?v=12"></script>
+<script src="qr.js?v=12"></script>
+<script src="app.js?v=12"></script>
+</body>
+</html>
