@@ -9,10 +9,27 @@
   const sup = n => String(n).split('').map(d => SUP[+d]).join('');
   const fmt = b => b.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 
+  // Big numbers in scientific form. Exact values stay exact (10¹⁰¹, 7 × 10⁹⁹);
+  // rounded ones get "≈" and enough digits that rounding never makes them look like a different number
+  // (9.9997… × 10⁹⁹ is "≈ 9.9997 × 10⁹⁹", never "10.0 × 10⁹⁹" or a chopped-off "9.99").
   function sci(b) {
     const s = b.toString();
     if (s.length <= 15) return fmt(b);
-    return s[0] + '.' + s.slice(1, 3) + ' × 10' + sup(s.length - 1);
+    const e = s.length - 1, pow = ' × 10' + sup(e);
+    for (let sf = 1; sf <= 12; sf++) {
+      if (/^0*$/.test(s.slice(sf))) {               // exact with sf digits
+        const m = s.slice(0, sf);
+        if (m === '1') return '10' + sup(e);
+        return (sf === 1 ? m : m[0] + '.' + m.slice(1)) + pow;
+      }
+      if (sf < 3) continue;
+      let head = BigInt(s.slice(0, sf));
+      if (+s[sf] >= 5) head += 1n;
+      const hs = head.toString();
+      if (hs.length > sf) continue;                   // rounding carried (9.9997 → 10.00): show more digits
+      return '≈ ' + hs[0] + '.' + hs.slice(1) + pow;
+    }
+    return '≈ ' + s[0] + '.' + s.slice(1, 12) + pow;
   }
 
   function parseN(raw) {

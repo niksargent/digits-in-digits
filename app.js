@@ -548,6 +548,48 @@
       : `<b>${share}</b> of all the numbers contain ${label(A.q)}. That’s ${fmt(A.ans)} of them.`);
   }
 
+  // Average sightings per number, to one decimal place (trimmed when whole).
+  function perNumber(occ, N) {
+    const t = (occ * 20n + N) / (2n * N);              // tenths, rounded
+    const whole = t / 10n, frac = t % 10n;
+    return fmt(whole) + (frac ? '.' + frac : '');
+  }
+  // "Why is this bigger than the number itself?" — plain-language explanation (ASD-STE100 style:
+  // one idea per sentence, simple words, active voice, the same word for the same thing).
+  function biggerHtml(A) {
+    const { q, N, W } = A, k = E.qLen(q), occ = A.r.occ;
+    const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+    const NAMES = ['zeros', 'ones', 'twos', 'threes', 'fours', 'fives', 'sixes', 'sevens', 'eights', 'nines'];
+    const word = n => (n <= 10 ? WORDS[n] : String(n));
+    const P = BigInt(Math.max(0, W - k + 1));
+    const single = q.type === 'pat' && k === 1;
+    const thing = q.type === 'dbl' ? 'double' : single ? WORDS[+q.p] : `“${q.p}”`;
+    const things = q.type === 'dbl' ? 'doubles' : single ? NAMES[+q.p] : `copies of “${q.p}”`;
+    const aThing = q.type === 'dbl' ? 'a double' : single ? `a ${q.p}` : `“${q.p}”`;
+    let ex = null;
+    for (let w = k + 1; w <= 10 && !ex; w++) ex = exampleFor(q, w);
+    const avg = perNumber(occ, N);
+    const lines = [];
+    lines.push(`This answer counts the <b>${things}</b>. It does not count the numbers.`);
+    if (ex) lines.push(`One number can have more than one ${thing}. For example, <b>${ex.s}</b> has ${word(ex.n)} ${things}. The answer counts ${ex.n === 2 ? 'both' : 'all ' + word(ex.n)}.`);
+    lines.push(`Each number has ${W} digits. There are ${fmt(N)} numbers.`);
+    if (single) {
+      const total = N * BigInt(W);
+      lines.push(`Together, the numbers have ${fmt(N)} × ${W} = <b>${fmt(total)}</b> digits.`);
+      lines.push(A.round
+        ? `One digit in ten is ${aThing}. So ${fmt(total)} ÷ 10 = <b>${fmt(occ)}</b> digits are ${things}.`
+        : `Of these digits, <b>${fmt(occ)}</b> are ${things}.`);
+    } else {
+      const total = N * P;
+      lines.push(`In each number, ${aThing} can start at ${word(Number(P))} places. Together, the numbers have ${fmt(N)} × ${P} = <b>${fmt(total)}</b> places.`);
+      lines.push(A.round
+        ? `${q.type === 'dbl' ? 'A double' : thing} fills one place in ${q.type === 'dbl' ? 'ten' : fmt(E.pow10(k))}. So <b>${fmt(occ)}</b> places have ${aThing}.`
+        : `Of these places, <b>${fmt(occ)}</b> have ${aThing}.`);
+    }
+    lines.push(`That is more ${things} than numbers. On average, each number has <b>${/^\d$|^10$/.test(avg) ? word(+avg) : avg}</b> ${things}.`);
+    lines.push(`Now count the numbers that have ${aThing}. Count each number one time only. That count is <b>${fmt(A.r.has)}</b>. This is smaller than ${fmt(N)}. It is <b class="led">${pct(A.r.has, N)}</b> of the numbers.`);
+    return lines.map(l => `<p>${l}</p>`).join('');
+  }
   function showResult(A) {
     const rangeTxt = A.W <= 16 ? `from ${zeroStr(A.W)} to ${fmt(A.M)}` : (A.round ? `with ${A.W} digits` : `with ${A.W} digits, up to ${sci(A.M)}`);
     const bigNum = fmt(A.ans);
@@ -559,6 +601,10 @@
       + `<span class="pct-line">Counting every sighting instead, ${label(A.q)} appears <b class="hot">${fmt(A.r.occ)}</b> times.</span>`;
     $('#headline').innerHTML = h;
     $('#why').innerHTML = A.why.map(w => `<li>${w}</li>`).join('');
+    const big = A.r.occ > A.N;
+    $('#biggerFold').hidden = !big;
+    $('#biggerFold').open = false;
+    $('#bigger').innerHTML = big ? biggerHtml(A) : '';
     if (A.ans.toString().length > 21) $('#why').insertAdjacentHTML('beforeend', `<li><details><summary>Show all ${A.ans.toString().length} digits</summary><code class="exact">${E.fmt(A.ans)}</code></details></li>`);
     $('#result').hidden = false;
   }

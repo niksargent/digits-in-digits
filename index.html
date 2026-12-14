@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Digits in Digits</title>
 <meta name="description" content="How many times does 22 appear in all the numbers below ten million? Watch the answer build itself.">
-<link rel="stylesheet" href="style.css?v=12">
+<link rel="stylesheet" href="style.css?v=16">
 </head>
 <body>
 <main>
@@ -49,6 +49,7 @@
       <div id="headline" class="headline"></div>
       <canvas id="qr" width="232" height="232" aria-label="QR code that replays this experiment"></canvas>
     </div>
+    <details class="fold" id="biggerFold" hidden><summary>Why is this bigger than the number itself?</summary><div id="bigger" class="plain"></div></details>
     <details class="fold"><summary>Why is that true?</summary><ol id="why" class="why"></ol></details>
     <div class="link-row"><input id="link" readonly aria-label="Share link"><button id="copy" class="tiny">COPY LINK</button></div>
   </section>
@@ -61,8 +62,8 @@
     <div id="mapInfo" class="map-info"></div>
   </details>
 </main>
-<script src="engine.js?v=12"></script>
-<script src="qr.js?v=12"></script>
-<script src="app.js?v=12"></script>
+<script src="engine.js?v=16"></script>
+<script src="qr.js?v=16"></script>
+<script src="app.js?v=16"></script>
 </body>
 </html>
